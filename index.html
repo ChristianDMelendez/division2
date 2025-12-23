@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Division 2 SHD Overlay</title>
+<style>
+    body {
+        background: rgba(0,0,0,0);
+        color: #f5a623;
+        font-family: Arial, sans-serif;
+        font-size: 32px;
+        text-shadow: 0 0 10px black;
+        margin: 0;
+        padding: 0;
+    }
+    #container {
+        padding: 10px 20px;
+    }
+    #label {
+        font-weight: bold;
+        opacity: 0.8;
+    }
+    #shd {
+        font-weight: bold;
+        color: #ff9d00;
+    }
+</style>
+</head>
+<body>
+
+<div id="container">
+    <span id="label">SHD Level:</span>
+    <span id="shd">Loading...</span>
+</div>
+
+<script>
+const API_KEY = "bb5bc58c-4c26-42aa-b06f-5345f6f16b26";  // <-- paste your regenerated key here
+const PLATFORM = "uplay";                 // change if needed
+const USERNAME = "JusCallMeSILENT"; // your Division 2 username
+
+async function updateSHD() {
+    try {
+        const response = await fetch(
+            `https://public-api.tracker.gg/v2/division-2/standard/profile/${PLATFORM}/${USERNAME}`,
+            {
+                headers: {
+                    "TRN-Api-Key": API_KEY
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        // Try to find SHD level
+        const shd = data?.data?.segments?.[0]?.stats?.shdLevel?.value;
+
+        if (shd !== undefined) {
+            document.getElementById("shd").textContent = shd;
+        } else {
+            document.getElementById("shd").textContent = "N/A";
+        }
+
+    } catch (err) {
+        console.error(err);
+        document.getElementById("shd").textContent = "Error";
+    }
+}
+
+// Update immediately
+updateSHD();
+
+// Refresh every 60 seconds
+setInterval(updateSHD, 60000);
+</script>
+
+</body>
+</html>
